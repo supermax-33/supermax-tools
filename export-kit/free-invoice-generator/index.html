@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free GST Export Invoice Generator for Indian Freelancers (LUT wording) | supermax.dev</title>
+<meta name="description" content="Free, private, in-browser export invoice generator for Indian freelancers: foreign currency + INR value, LUT wording, bank details. Nothing is uploaded. Print to PDF.">
+<style>
+:root{--ink:#14342b;--g:#2e8b62;--bg:#f6f8f7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#1c1c1c}
+header{background:var(--ink);color:#fff;padding:18px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.8;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:380px 1fr;gap:18px;padding:18px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid #dfe5e2;border-radius:10px;padding:14px}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);margin:14px 0 6px}.panel h2:first-child{margin-top:0}
+label{display:block;font-size:12px;color:#555;margin:7px 0 2px}input,select,textarea{width:100%;padding:7px 8px;border:1px solid #c9d1ce;border-radius:6px;font:inherit;font-size:14px}
+textarea{min-height:60px}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{background:var(--g);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:8px}button.sec{background:#e6efea;color:var(--ink)}
+.items{font-size:13px}.item{display:grid;grid-template-columns:1fr 60px 80px;gap:6px;margin-bottom:6px}
+#inv{background:#fff;border:1px solid #dfe5e2;border-radius:10px;padding:34px;min-height:900px;font-size:13px}
+#inv h3{margin:0;font-size:28px;color:var(--ink);letter-spacing:.04em}.meta{display:flex;justify-content:space-between;margin:18px 0}.meta div{white-space:pre-line;line-height:1.5}
+table{width:100%;border-collapse:collapse;margin-top:10px}th{background:var(--ink);color:#fff;text-align:left;padding:7px;font-size:12px}td{padding:7px;border-bottom:1px solid #e3e8e5}td.n,th.n{text-align:right}
+.tot{margin-left:auto;width:290px;margin-top:10px}.tot div{display:flex;justify-content:space-between;padding:4px 0}.tot .b{font-weight:700;border-top:2px solid var(--ink);margin-top:4px;padding-top:6px}
+.lut{background:#e8f4ee;border:1px solid #bfdccd;border-radius:6px;padding:10px;margin-top:18px;font-weight:600;color:var(--ink)}
+.small{color:#666;font-size:11px;margin-top:6px}.foot{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:#555;font-size:13px}
+.cta{background:var(--ink);color:#fff;border-radius:10px;padding:16px;margin:8px 0}.cta a{color:#9fe8c0}
+@media print{header,.panel,.foot,.noprint{display:none!important}.wrap{display:block;padding:0}#inv{border:0;padding:0}body{background:#fff}}
+</style></head><body>
+<header><h1>Free Export Invoice Generator for Indian Freelancers</h1><p>GST-style invoice for clients abroad. Runs entirely in your browser: nothing is uploaded or stored on any server.</p></header>
+<div class="wrap">
+<div class="panel noprint">
+<h2>You</h2>
+<label>Name / business</label><input id="myName" placeholder="Your Name">
+<label>Address</label><textarea id="myAddr" placeholder="Street&#10;City, State, PIN"></textarea>
+<div class="row"><div><label>Email</label><input id="myEmail"></div><div><label>SAC code</label><input id="sac" value="998314"></div></div>
+<label>GST status</label><select id="gst"><option value="no">Not registered for GST</option><option value="yes">GST registered (exporting under LUT)</option></select>
+<div id="gstBox" style="display:none"><div class="row"><div><label>GSTIN</label><input id="gstin"></div><div><label>LUT ARN</label><input id="arn"></div></div><label>LUT financial year</label><input id="lutfy" value="2026-27"></div>
+<h2>Invoice</h2>
+<div class="row"><div><label>Invoice no.</label><input id="no" value="INV-2026-001"></div><div><label>Date</label><input id="date" type="date"></div></div>
+<div class="row"><div><label>Currency</label><select id="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>CAD</option><option>SGD</option><option>AED</option></select></div><div><label>INR per 1 unit</label><input id="fx" type="number" step="0.01" value="90"></div></div>
+<label>Rate source (shown on invoice)</label><input id="fxsrc" value="RBI reference rate, invoice date">
+<label>Payment terms</label><input id="terms" value="Net 15 days">
+<h2>Client</h2>
+<label>Client name &amp; address</label><textarea id="client" placeholder="Client Inc.&#10;1 Main St&#10;City, Country"></textarea>
+<div class="row"><div><label>Country of destination</label><input id="country"></div><div><label>Tax / VAT ID</label><input id="cid"></div></div>
+<h2>Items</h2><div class="items" id="items"></div>
+<button class="sec" onclick="addItem()">+ Add line</button>
+<h2>Payment details</h2><label>Bank, account, SWIFT</label><textarea id="bank" placeholder="Bank name&#10;Account name&#10;Account / IBAN&#10;SWIFT/BIC"></textarea>
+<button onclick="window.print()">Print / Save as PDF</button>
+<div class="small">Tip: in the print dialog choose "Save as PDF" and turn off headers/footers.</div>
+</div>
+<div id="inv"></div>
+</div>
+<div class="foot">
+<div class="cta noprint"><strong>Need the register, tax calculator and compliance calendar too?</strong> The <a href="https://supermax-33.github.io/supermax-tools/export-kit/">Export Invoice Kit</a> adds an invoice &amp; payment register (with FIRA tracking and 1-year realisation alerts), a Section 58 (ex-44ADA) tax estimator for 2026-27, a dates calendar and a 6-page guide.</div>
+<p class="noprint">This generator is a convenience tool, not tax or legal advice. Whether your supply is an export of services, and whether you can use the LUT wording, depends on your facts: check with a Chartered Accountant. Built by <a href="https://www.supermax.dev">Deepak Jonnalagadda</a>.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LUT="Supply meant for export under LUT without payment of IGST";
+let items=[{d:"Software development services",q:1,r:1000}];
+function renderItems(){ $('items').innerHTML=items.map((it,i)=>`<div class="item"><input value="${it.d.replace(/"/g,'&quot;')}" oninput="items[${i}].d=this.value;draw()" placeholder="Description"><input type="number" step="any" value="${it.q}" oninput="items[${i}].q=+this.value;draw()"><input type="number" step="any" value="${it.r}" oninput="items[${i}].r=+this.value;draw()"></div>`).join('') }
+function addItem(){items.push({d:"",q:1,r:0});renderItems();draw()}
+const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmt=(n,d=2)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+function draw(){
+  const reg=$('gst').value==='yes'; $('gstBox').style.display=reg?'block':'none';
+  const cur=$('cur').value, fx=+$('fx').value||0;
+  const sub=items.reduce((a,i)=>a+(i.q||0)*(i.r||0),0), inr=Math.round(sub*fx);
+  const d=$('date').value?new Date($('date').value+'T00:00'):new Date();
+  const ds=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const from=[esc($('myName').value||'Your Name'),esc($('myAddr').value),$('myEmail').value?'Email: '+esc($('myEmail').value):'',reg&&$('gstin').value?'GSTIN: '+esc($('gstin').value):''].filter(Boolean).join('\n');
+  const to=[esc($('client').value||'Client name & address'),$('cid').value?'Tax/VAT ID: '+esc($('cid').value):'',$('country').value?'Country: '+esc($('country').value):''].filter(Boolean).join('\n');
+  const stmt=reg?`${LUT}. LUT ARN: ${esc($('arn').value)||'________'} (FY ${esc($('lutfy').value)}). Export of services (Section 2(6) IGST Act, 2017).`:'Export of services. Supplier is not registered under GST (turnover below the registration threshold). No GST charged.';
+  $('inv').innerHTML=`<h3>INVOICE</h3><div class="meta"><div><b>From</b>\n${from}</div><div style="text-align:right"><b>Invoice no.</b> ${esc($('no').value)}\n<b>Date</b> ${ds}\n<b>Terms</b> ${esc($('terms').value)}\n<b>SAC</b> ${esc($('sac').value)}\n<b>Place of supply</b> Outside India</div></div>
+  <div class="meta"><div><b>Bill to</b>\n${to}</div></div>
+  <table><tr><th>Description</th><th class="n">Qty</th><th class="n">Rate (${cur})</th><th class="n">Amount (${cur})</th></tr>${items.map(i=>`<tr><td>${esc(i.d)}</td><td class="n">${fmt(i.q||0,2)}</td><td class="n">${fmt(i.r||0)}</td><td class="n">${fmt((i.q||0)*(i.r||0))}</td></tr>`).join('')}</table>
+  <div class="tot"><div><span>Total (${cur})</span><span>${fmt(sub)}</span></div><div><span>IGST</span><span>0.00</span></div><div class="b"><span>Amount due (${cur})</span><span>${fmt(sub)}</span></div><div><span>INR value @ ${fmt(fx)}</span><span>₹${fmt(inr,0)}</span></div></div>
+  <div class="small" style="text-align:right">Exchange rate source: ${esc($('fxsrc').value)}</div>
+  <div class="lut">${stmt}</div>
+  <div style="margin-top:18px;white-space:pre-line"><b>Payment details</b>\n${esc($('bank').value)||'Bank / account / SWIFT'}\nPlease pay in ${cur}; bank charges borne by the payer. Quote the invoice number as reference.</div>`;
+}
+document.querySelectorAll('.panel input,.panel select,.panel textarea').forEach(e=>e.addEventListener('input',draw));
+{const t=new Date();$('date').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');} renderItems(); draw();
+</script></body></html>
